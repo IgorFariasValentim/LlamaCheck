@@ -689,6 +689,129 @@ function toggleChecklistStyle(elementId, status) {
   }
 }
 
+// --- Modal Dialog for Model Details ---
+function getModelCapabilities(model) {
+  const caps = [];
+  const id = model.id.toLowerCase();
+  
+  if (model.paramSize < 4) {
+    caps.push("⚡ Baixa Latência");
+  } else if (model.paramSize >= 70) {
+    caps.push("🧠 Raciocínio Complexo");
+    caps.push("🏢 Uso Corporativo");
+  } else {
+    caps.push("⚖️ Equilíbrio Perfeito");
+  }
+
+  if (id.includes("coder")) {
+    caps.push("💻 Geração de Código");
+    caps.push("🐛 Depuração de Bugs");
+    caps.push("🔧 Autocomplete Local");
+  } else if (id.includes("r1")) {
+    caps.push("🧩 Raciocínio Lógico (CoT)");
+    caps.push("🧮 Matemática Avançada");
+    caps.push("🔬 Análise Científica");
+  } else if (id.includes("command-r")) {
+    caps.push("🌐 RAG & Agentes");
+    caps.push("🛠️ Chamada de Ferramentas");
+    caps.push("📊 Análise Multidocumento");
+  } else {
+    caps.push("💬 Conversação Geral");
+    caps.push("✍️ Escrita Criativa");
+    caps.push("📝 Resumos de Texto");
+  }
+
+  if (model.description.toLowerCase().includes("português") || id.includes("llama") || id.includes("qwen")) {
+    caps.push("🇧🇷 Ótimo em Português");
+  }
+
+  return caps;
+}
+
+function getModelLinks(model) {
+  let ollamaName = model.ollamaCmd.replace("ollama run ", "");
+  return {
+    ollama: `https://ollama.com/library/${ollamaName.split(':')[0]}`,
+    huggingface: `https://huggingface.co/models?search=${model.name.replace(/ /g, "+")}`
+  };
+}
+
+let activeModalModelId = null;
+
+function openModelModal(modelId) {
+  const model = modelsDb.find(m => m.id === modelId);
+  if (!model) return;
+
+  activeModalModelId = modelId;
+  const evaluation = getModelCompatibility(model, systemSpecs);
+  const caps = getModelCapabilities(model);
+  const links = getModelLinks(model);
+
+  // Update text values
+  document.getElementById("modal-model-name").textContent = model.name;
+  document.getElementById("modal-model-publisher").textContent = model.publisher.toUpperCase();
+  document.getElementById("modal-model-desc").textContent = model.description;
+  document.getElementById("modal-model-tagline").textContent = `"${model.tagline}"`;
+  document.getElementById("modal-ollama-cmd").textContent = model.ollamaCmd;
+  
+  // Set copy button command
+  document.getElementById("modal-copy-btn").setAttribute("data-cmd", model.ollamaCmd);
+
+  // Set links
+  document.getElementById("modal-link-ollama").setAttribute("href", links.ollama);
+  document.getElementById("modal-link-hf").setAttribute("href", links.huggingface);
+
+  // Render capabilities
+  const capsContainer = document.getElementById("modal-model-caps");
+  capsContainer.innerHTML = caps.map(cap => `<span class="cap-tag">${cap}</span>`).join("");
+
+  // Hardware compares
+  document.getElementById("modal-quant-q4").textContent = model.quants.Q4_K_M;
+  document.getElementById("modal-quant-q8").textContent = model.quants.Q8_0;
+  document.getElementById("modal-quant-fp16").textContent = model.quants.FP16;
+
+  // Set comparison progress bars
+  const vramPercent = Math.min(100, (systemSpecs.vram / model.minVram) * 100);
+  const ramPercent = Math.min(100, (systemSpecs.ram / model.minRam) * 100);
+
+  const vramFill = document.getElementById("modal-vram-fill");
+  const ramFill = document.getElementById("modal-ram-fill");
+
+  vramFill.style.width = `${vramPercent}%`;
+  ramFill.style.width = `${ramPercent}%`;
+
+  // Compare text
+  document.getElementById("modal-vram-compare-text").innerHTML = 
+    `Requerido: <strong>${model.minVram.toFixed(1)} GB</strong> / Possui: <strong class="${systemSpecs.vram >= model.minVram ? 'text-green' : 'text-red'}">${systemSpecs.vram} GB</strong>`;
+  
+  document.getElementById("modal-ram-compare-text").innerHTML = 
+    `Requerido: <strong>${model.minRam.toFixed(0)} GB</strong> / Possui: <strong class="${systemSpecs.ram >= model.minRam ? 'text-green' : 'text-red'}">${systemSpecs.ram} GB</strong>`;
+
+  // Bar colors
+  vramFill.className = "compare-bar-fill " + (systemSpecs.vram >= model.minVram ? "bar-green" : (systemSpecs.vram >= model.minVram * 0.7 ? "bar-yellow" : "bar-red"));
+  ramFill.className = "compare-bar-fill " + (systemSpecs.ram >= model.minRam ? "bar-green" : (systemSpecs.ram >= model.minRam * 0.7 ? "bar-yellow" : "bar-red"));
+
+  // Verdict text
+  const verdictBox = document.getElementById("modal-compare-result");
+  let verdictHtml = `<strong>Análise de Execução:</strong> `;
+  if (evaluation.status === "running") {
+    verdictHtml += `<span class="text-green">${evaluation.reason}</span>`;
+    verdictBox.className = "compare-result-box result-green";
+  } else if (evaluation.status === "limited") {
+    verdictHtml += `<span class="text-yellow">${evaluation.reason}</span>`;
+    verdictBox.className = "compare-result-box result-yellow";
+  } else {
+    verdictHtml += `<span class="text-red">${evaluation.reason}</span>`;
+    verdictBox.className = "compare-result-box result-red";
+  }
+  verdictBox.innerHTML = verdictHtml;
+
+  // Show modal
+  const modal = document.getElementById("model-modal");
+  modal.classList.remove("hidden");
+  modal.style.display = "flex";
+}
+
 // Generate Model Rows in the table
 function renderModelTable() {
   const tableBody = document.getElementById("model-table-body");
@@ -765,6 +888,7 @@ function renderModelTable() {
 
     const row = document.createElement("tr");
     row.id = `model-row-${model.id}`;
+    row.style.cursor = "pointer";
     row.innerHTML = `
       <td>
         <div class="model-name-cell">
@@ -790,89 +914,26 @@ function renderModelTable() {
       </td>
       <td class="text-right">
         <button class="btn btn-secondary btn-sm toggle-details-btn" data-id="${model.id}">
-          Detalhes ▾
+          Ficha Técnica 🔍
         </button>
       </td>
     `;
-    tableBody.appendChild(row);
-
-    // Expandable details row (hidden by default)
-    const detailsRow = document.createElement("tr");
-    detailsRow.id = `details-row-${model.id}`;
-    detailsRow.className = "expanded-row-tr hidden";
-    detailsRow.innerHTML = `
-      <td colspan="5">
-        <div class="expanded-details-container">
-          <div class="details-block">
-            <h4>Sobre o Modelo</h4>
-            <p class="text-muted" style="font-size:0.85rem; line-height:1.4;">${model.description}</p>
-            <h4 style="margin-top: 14px;">Comando Local (Ollama)</h4>
-            <div class="terminal-install-command">
-              <span>${model.ollamaCmd}</span>
-              <button class="copy-btn" data-cmd="${model.ollamaCmd}" title="Copiar comando">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              </button>
-            </div>
-          </div>
-          <div class="details-block">
-            <h4>Análise no seu Hardware</h4>
-            <p style="font-size:0.85rem; margin-bottom:12px;">
-              <strong>Diagnóstico:</strong> <span class="${evaluation.status === 'running' ? 'text-green' : (evaluation.status === 'limited' ? 'text-cyan' : 'text-muted')}">${evaluation.reason}</span>
-            </p>
-            <h4>Consumo Estimado de Memória</h4>
-            <ul class="quant-list">
-              <li class="quant-item">
-                <span>Quantização Leve (Q4_K_M):</span>
-                <strong>${model.quants.Q4_K_M} (VRAM recomendada: ${model.minVram} GB)</strong>
-              </li>
-              <li class="quant-item">
-                <span>Quantização Alta (Q8_0):</span>
-                <strong>${model.quants.Q8_0} (VRAM recomendada: ${Math.round(model.minVram * 1.6)} GB)</strong>
-              </li>
-              <li class="quant-item">
-                <span>Precisão Total (FP16):</span>
-                <strong>${model.quants.FP16} (VRAM recomendada: ${Math.round(model.minVram * 3.2)} GB)</strong>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </td>
-    `;
-    tableBody.appendChild(detailsRow);
-  });
-
-  // Bind expand event listeners
-  document.querySelectorAll(".toggle-details-btn").forEach(btn => {
-    btn.addEventListener("click", function() {
-      const modelId = this.dataset.id;
-      const detailsRow = document.getElementById(`details-row-${modelId}`);
-      const isHidden = detailsRow.classList.contains("hidden");
-      
-      // Close any other open details first
-      document.querySelectorAll(".expanded-row-tr").forEach(row => row.classList.add("hidden"));
-      document.querySelectorAll(".toggle-details-btn").forEach(b => b.textContent = "Detalhes ▾");
-
-      if (isHidden) {
-        detailsRow.classList.remove("hidden");
-        this.textContent = "Recolher ▴";
-      } else {
-        detailsRow.classList.add("hidden");
-        this.textContent = "Detalhes ▾";
-      }
+    
+    // Bind click on entire row to open details modal
+    row.addEventListener("click", function(e) {
+      if (e.target.closest("button") || e.target.closest("a")) return;
+      openModelModal(model.id);
     });
+
+    tableBody.appendChild(row);
   });
 
-  // Bind Copy buttons
-  document.querySelectorAll(".copy-btn").forEach(btn => {
-    btn.addEventListener("click", function() {
-      const cmd = this.dataset.cmd;
-      navigator.clipboard.writeText(cmd).then(() => {
-        const svg = this.innerHTML;
-        this.innerHTML = '<span class="t-green" style="font-size:0.75rem;">Copiado!</span>';
-        setTimeout(() => {
-          this.innerHTML = svg;
-        }, 1500);
-      });
+  // Bind details buttons
+  document.querySelectorAll(".toggle-details-btn").forEach(btn => {
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      const modelId = this.dataset.id;
+      openModelModal(modelId);
     });
   });
 }
@@ -1003,7 +1064,9 @@ Score Geral de IA Local: <span class='t-yellow'>${calculateGlobalScore(systemSpe
     return output;
   },
   clear: () => {
-    terminalBody.innerHTML = "";
+    // Clear all lines except input row
+    const lines = terminalBody.querySelectorAll(".terminal-line");
+    lines.forEach(l => l.remove());
     return "";
   }
 };
@@ -1015,8 +1078,108 @@ function writeToTerminal(text) {
   line.innerHTML = text;
   // Insert before the input row
   const inputRow = terminalBody.querySelector(".terminal-input-row");
-  terminalBody.insertBefore(line, inputRow);
+  if (inputRow) {
+    terminalBody.insertBefore(line, inputRow);
+  } else {
+    terminalBody.appendChild(line);
+  }
   terminalBody.scrollTop = terminalBody.scrollHeight;
+}
+
+function executeTerminalCommand(cmdVal) {
+  if (!cmdVal) return;
+
+  // Print command user typed
+  writeToTerminal(`<span class="t-green">visitor@llamacheck:~$</span> ${cmdVal}`);
+
+  const parts = cmdVal.split(" ");
+  const baseCmd = parts[0].toLowerCase();
+  const arg = parts.slice(1).join(" ");
+
+  if (baseCmd === "clear") {
+    termCommands.clear();
+    return;
+  }
+
+  if (baseCmd === "run") {
+    if (!arg) {
+      writeToTerminal("<span class='t-red'>Erro: Especifique o modelo. Ex: run llama3 ou run gemma2</span>");
+      return;
+    }
+
+    // Match model
+    const model = modelsDb.find(m => m.id.toLowerCase().includes(arg.toLowerCase()) || m.name.toLowerCase().includes(arg.toLowerCase()));
+    if (!model) {
+      writeToTerminal(`<span class='t-red'>Erro: Modelo '${arg}' não encontrado. Digite 'models' para ver a lista.</span>`);
+      return;
+    }
+
+    const evaluation = getModelCompatibility(model, systemSpecs);
+    if (evaluation.status === "failed") {
+      writeToTerminal(`<span class='t-red'>Erro: Seu PC não tem memória suficiente para rodar ${model.name}. Risco de crash do sistema.</span>`);
+      return;
+    }
+
+    // Simulate model execution
+    writeToTerminal(`Carregando ${model.name} na memória...`);
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 20;
+      writeToTerminal(`Carregando pesos: ${progress}%...`);
+      if (progress >= 100) {
+        clearInterval(interval);
+        writeToTerminal(`<span class='t-green'>Modelo carregado com sucesso!</span> Rodando a ~${evaluation.tokRate} tokens por segundo.`);
+        writeToTerminal("Iniciando prompt de teste: <span class='t-cyan'>'Explique a teoria da relatividade geral em uma frase.'</span>");
+        
+        // Simulating typing response
+        setTimeout(() => {
+          writeToTerminal("<strong>Llama local:</strong> <span class='t-yellow'>A Relatividade Geral é a teoria geométrica da gravitação formulada por Albert Einstein, propondo que a gravidade não é uma força de atração, mas uma consequência da curvatura do espaço-tempo provocada pela presença de massa e energia.</span>");
+          writeToTerminal("<span class='t-green'>Execução concluída com sucesso.</span>");
+        }, 1000);
+      }
+    }, 250);
+
+    return;
+  }
+
+  if (termCommands[baseCmd]) {
+    const result = typeof termCommands[baseCmd] === "function" ? termCommands[baseCmd]() : termCommands[baseCmd];
+    writeToTerminal(result);
+  } else {
+    writeToTerminal(`<span class='t-red'>Comando não reconhecido: '${cmdVal}'. Digite 'help' para comandos válidos.</span>`);
+  }
+}
+
+function typeAndRunInTerminal(text) {
+  const terminalSection = document.getElementById("terminal-section");
+  if (!terminalSection) return;
+
+  terminalSection.scrollIntoView({ behavior: "smooth" });
+
+  const input = document.getElementById("terminal-input");
+  if (!input) return;
+
+  input.focus();
+  input.value = "";
+
+  let index = 0;
+  const typeSpeed = 50; // ms per letter
+
+  function typeLetter() {
+    if (index < text.length) {
+      input.value += text[index];
+      index++;
+      setTimeout(typeLetter, typeSpeed);
+    } else {
+      setTimeout(() => {
+        const cmdVal = input.value.trim();
+        input.value = "";
+        executeTerminalCommand(cmdVal);
+      }, 300);
+    }
+  }
+
+  setTimeout(typeLetter, 700);
 }
 
 if (terminalInput) {
@@ -1024,68 +1187,7 @@ if (terminalInput) {
     if (e.key === "Enter") {
       const cmdVal = this.value.trim();
       this.value = "";
-
-      if (!cmdVal) return;
-
-      // Print command user typed
-      writeToTerminal(`<span class="t-green">visitor@llamacheck:~$</span> ${cmdVal}`);
-
-      const parts = cmdVal.split(" ");
-      const baseCmd = parts[0].toLowerCase();
-      const arg = parts.slice(1).join(" ");
-
-      if (baseCmd === "clear") {
-        termCommands.clear();
-        return;
-      }
-
-      if (baseCmd === "run") {
-        if (!arg) {
-          writeToTerminal("<span class='t-red'>Erro: Especifique o modelo. Ex: run llama3 ou run gemma2</span>");
-          return;
-        }
-
-        // Match model
-        const model = modelsDb.find(m => m.id.includes(arg) || m.name.toLowerCase().includes(arg));
-        if (!model) {
-          writeToTerminal(`<span class='t-red'>Erro: Modelo '${arg}' não encontrado. Digite 'models' para ver a lista.</span>`);
-          return;
-        }
-
-        const evaluation = getModelCompatibility(model, systemSpecs);
-        if (evaluation.status === "failed") {
-          writeToTerminal(`<span class='t-red'>Erro: Seu PC não tem memória suficiente para rodar ${model.name}. Risco de crash do sistema.</span>`);
-          return;
-        }
-
-        // Simulate model execution
-        writeToTerminal(`Carregando ${model.name} na memória...`);
-        let progress = 0;
-        const interval = setInterval(() => {
-          progress += 20;
-          writeToTerminal(`Carregando pesos: ${progress}%...`);
-          if (progress >= 100) {
-            clearInterval(interval);
-            writeToTerminal(`<span class='t-green'>Modelo carregado com sucesso!</span> Rodando a ~${evaluation.tokRate} tokens por segundo.`);
-            writeToTerminal("Iniciando prompt de teste: <span class='t-cyan'>'Explique a teoria da relatividade geral em uma frase.'</span>");
-            
-            // Simulating typing response
-            setTimeout(() => {
-              writeToTerminal("<strong>Llama local:</strong> <span class='t-yellow'>A Relatividade Geral é a teoria geométrica da gravitação formulada por Albert Einstein, propondo que a gravidade não é uma força de atração, mas uma consequência da curvatura do espaço-tempo provocada pela presença de massa e energia.</span>");
-              writeToTerminal("<span class='t-green'>Execução concluída com sucesso.</span>");
-            }, 1000);
-          }
-        }, 300);
-
-        return;
-      }
-
-      if (termCommands[baseCmd]) {
-        const result = typeof termCommands[baseCmd] === "function" ? termCommands[baseCmd]() : termCommands[baseCmd];
-        writeToTerminal(result);
-      } else {
-        writeToTerminal(`<span class='t-red'>Comando não reconhecido: '${cmdVal}'. Digite 'help' para comandos válidos.</span>`);
-      }
+      executeTerminalCommand(cmdVal);
     }
   });
 }
@@ -1293,10 +1395,14 @@ filterTabs.forEach(tab => {
   });
 });
 
-// --- About Modal Popup Logic ---
+// --- Modal Dialogs (About & Model Details) ---
 const aboutBtn = document.getElementById("about-btn");
 const aboutModal = document.getElementById("about-modal");
 const closeModalBtn = document.getElementById("close-modal-btn");
+
+const modelModal = document.getElementById("model-modal");
+const closeModelModalBtn = document.getElementById("close-model-modal-btn");
+const modalCopyBtn = document.getElementById("modal-copy-btn");
 
 if (aboutBtn && aboutModal && closeModalBtn) {
   aboutBtn.addEventListener("click", (e) => {
@@ -1312,6 +1418,41 @@ if (aboutBtn && aboutModal && closeModalBtn) {
     if (e.target === aboutModal) {
       aboutModal.classList.add("hidden");
     }
+  });
+}
+
+if (modelModal && closeModelModalBtn) {
+  closeModelModalBtn.addEventListener("click", () => {
+    modelModal.classList.add("hidden");
+  });
+
+  modelModal.addEventListener("click", (e) => {
+    if (e.target === modelModal) {
+      modelModal.classList.add("hidden");
+    }
+  });
+}
+
+const modalSimulateBtn = document.getElementById("modal-simulate-btn");
+if (modalSimulateBtn) {
+  modalSimulateBtn.addEventListener("click", () => {
+    if (activeModalModelId) {
+      modelModal.classList.add("hidden");
+      typeAndRunInTerminal(`run ${activeModalModelId}`);
+    }
+  });
+}
+
+if (modalCopyBtn) {
+  modalCopyBtn.addEventListener("click", function() {
+    const cmd = this.getAttribute("data-cmd");
+    navigator.clipboard.writeText(cmd).then(() => {
+      const originalSvg = this.innerHTML;
+      this.innerHTML = '<span class="t-green" style="font-size:0.75rem; font-family: var(--font-mono); font-weight: bold;">COPIADO!</span>';
+      setTimeout(() => {
+        this.innerHTML = originalSvg;
+      }, 1500);
+    });
   });
 }
 

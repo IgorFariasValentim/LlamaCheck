@@ -495,6 +495,123 @@
     </div>
   </div>
 
+  <!-- MODEL DETAILS MODAL (POPUP) -->
+  <div id="model-modal" class="modal-overlay hidden">
+    <div class="modal-card model-detail-modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="modal-model-name">NOME DO MODELO</h2>
+          <span id="modal-model-publisher" class="publisher-tag">PUBLISHER</span>
+        </div>
+        <button id="close-model-modal-btn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body-content model-modal-body">
+        <!-- pre-filled layout template that JS will populate dynamically -->
+        <div class="model-modal-grid">
+          
+          <!-- Main Left Column -->
+          <div class="model-modal-main">
+            <div class="model-modal-desc-section">
+              <h4 class="modal-section-title">Descrição & Contexto</h4>
+              <p id="modal-model-desc" class="model-desc-text"></p>
+              <div class="model-tagline-quote" id="modal-model-tagline"></div>
+            </div>
+            
+            <div class="model-capabilities-section">
+              <h4 class="modal-section-title">Capacidades & Casos de Uso</h4>
+              <div class="capabilities-grid" id="modal-model-caps">
+                <!-- Badges will go here -->
+              </div>
+            </div>
+
+            <div class="model-modal-hardware-compare">
+              <h4 class="modal-section-title">Compatibilidade de Hardware Local</h4>
+              
+              <div class="hardware-compare-bars">
+                <!-- VRAM -->
+                <div class="compare-bar-group">
+                  <div class="compare-bar-label">
+                    <span>Uso de VRAM (GPU Dedicada)</span>
+                    <span id="modal-vram-compare-text"></span>
+                  </div>
+                  <div class="compare-bar-track">
+                    <div class="compare-bar-fill" id="modal-vram-fill"></div>
+                  </div>
+                </div>
+
+                <!-- RAM -->
+                <div class="compare-bar-group">
+                  <div class="compare-bar-label">
+                    <span>Uso de RAM do Sistema</span>
+                    <span id="modal-ram-compare-text"></span>
+                  </div>
+                  <div class="compare-bar-track">
+                    <div class="compare-bar-fill" id="modal-ram-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="compare-result-box" id="modal-compare-result">
+                <!-- Verdict text -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar Right Column -->
+          <div class="model-modal-sidebar">
+            <div class="sidebar-block">
+              <h4 class="sidebar-block-title">Rodar no Ollama</h4>
+              <p class="sidebar-block-desc">Copie e execute no seu terminal:</p>
+              <div class="terminal-install-command">
+                <span id="modal-ollama-cmd"></span>
+                <button class="copy-btn" id="modal-copy-btn" title="Copiar comando">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+              </div>
+              <button class="btn btn-primary btn-sm simulate-run-btn" id="modal-simulate-btn" style="width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                Simular Execução ⚡
+              </button>
+            </div>
+
+            <div class="sidebar-block">
+              <h4 class="sidebar-block-title">Tamanho por Quantização</h4>
+              <div class="quant-comparison-table">
+                <div class="quant-compare-row">
+                  <span>Q4_K_M (Leve)</span>
+                  <strong id="modal-quant-q4"></strong>
+                </div>
+                <div class="quant-compare-row">
+                  <span>Q8_0 (Normal)</span>
+                  <strong id="modal-quant-q8"></strong>
+                </div>
+                <div class="quant-compare-row">
+                  <span>FP16 (Completa)</span>
+                  <strong id="modal-quant-fp16"></strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-block">
+              <h4 class="sidebar-block-title">Links & Referências</h4>
+              <div class="model-external-links">
+                <a id="modal-link-ollama" href="#" target="_blank" class="external-link-btn">
+                  Ver no Ollama Library
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </a>
+                <a id="modal-link-hf" href="#" target="_blank" class="external-link-btn">
+                  Ver no Hugging Face
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
