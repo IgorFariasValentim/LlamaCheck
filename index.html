@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LlamaCheck Pro — Diagnosticador de Compatibilidade de IA Local</title>
+  <meta name="description" content="Descubra instantaneamente se seu computador consegue rodar modelos de linguagem locais como Llama 3, Phi-3, Gemma e DeepSeek R1 no Ollama.">
+  
+  <!-- Google Fonts: Share Tech Mono (for code/headers), Space Grotesk (for modern UI text) and Inter Tight -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Link CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Canvas Background for Dynamic Matrix/Radar Effect -->
+  <canvas id="grid-canvas"></canvas>
+
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="app-header" id="main-header">
+      <div class="logo-area">
+        <span class="cyber-badge">SYSTEM DIAGNOSTIC v1.0.4</span>
+        <h1 class="logo-text neon-glow">LLAMACHECK PRO</h1>
+        <p class="subtitle">Detecte as especificações do seu hardware e descubra quais LLMs rodam no seu PC sem travamentos. 100% Local.</p>
+      </div>
+      <div class="scanner-indicator">
+        <div class="radar-line"></div>
+        <div class="radar-dot"></div>
+        <span class="status-lbl">MONITOR ONLINE</span>
+      </div>
+    </header>
+
+    <!-- HARDWARE DIAGNOSTIC BAR -->
+    <section class="hardware-hud card" data-reveal="up">
+      <div class="hud-header">
+        <div class="hud-title-wrap">
+          <div class="dot-green pulsing"></div>
+          <h2>HARDWARE DETECTADO</h2>
+        </div>
+        <button id="toggle-edit-specs-btn" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          Ajustar Especificações Manualmente
+        </button>
+      </div>
+
+      <div class="hud-grid">
+        <div class="hud-item" id="hud-gpu">
+          <div class="hud-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="6" y="6" width="4" height="1"></rect><rect x="14" y="6" width="4" height="1"></rect><path d="M20 18v-2a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"></path><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+          </div>
+          <div class="hud-data">
+            <span class="hud-label">PLACA DE VÍDEO (GPU)</span>
+            <span class="hud-value" id="val-gpu">Detectando...</span>
+            <span class="hud-sub" id="val-vram">-- GB VRAM Dedicada</span>
+          </div>
+        </div>
+
+        <div class="hud-item" id="hud-cpu">
+          <div class="hud-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="15" x2="23" y2="15"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="15" x2="4" y2="15"></line></svg>
+          </div>
+          <div class="hud-data">
+            <span class="hud-label">PROCESSADOR (CPU)</span>
+            <span class="hud-value" id="val-cpu">Detectando...</span>
+            <span class="hud-sub" id="val-cpu-features">Suporte AVX2: Detectando...</span>
+          </div>
+        </div>
+
+        <div class="hud-item" id="hud-ram">
+          <div class="hud-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="21"></line><line x1="18" y1="3" x2="18" y2="21"></line><rect x="10" y="3" width="4" height="18" rx="1"></rect><line x1="6" y1="8" x2="10" y2="8"></line><line x1="6" y1="12" x2="10" y2="12"></line><line x1="6" y1="16" x2="10" y2="16"></line><line x1="14" y1="8" x2="18" y2="8"></line><line x1="14" y1="12" x2="18" y2="12"></line><line x1="14" y1="16" x2="18" y2="16"></line></svg>
+          </div>
+          <div class="hud-data">
+            <span class="hud-label">MEMÓRIA RAM</span>
+            <span class="hud-value" id="val-ram">-- GB RAM</span>
+            <span class="hud-sub" id="val-ram-note">Disponível para compartilhamento</span>
+          </div>
+        </div>
+
+        <div class="hud-item" id="hud-os">
+          <div class="hud-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line></svg>
+          </div>
+          <div class="hud-data">
+            <span class="hud-label">SISTEMA OPERACIONAL</span>
+            <span class="hud-value" id="val-os">Detectando...</span>
+            <span class="hud-sub" id="val-browser">Browser: --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT SPEC PANEL (HIDDEN BY DEFAULT) -->
+      <div id="edit-specs-panel" class="edit-specs-panel hidden">
+        <h3 class="panel-subtitle">Ajuste os valores caso a detecção do navegador não seja exata (comum devido a restrições de segurança do browser):</h3>
+        <div class="edit-specs-grid">
+          <div class="form-group">
+            <label for="input-gpu-class">Classe da Placa de Vídeo (GPU):</label>
+            <select id="input-gpu-class" class="form-control">
+              <!-- Dynamically populated or common cards -->
+              <option value="custom">-- Escolher GPU Customizada --</option>
+              <optgroup label="NVIDIA High-End">
+                <option value="rtx4090">NVIDIA GeForce RTX 4090 (24GB VRAM)</option>
+                <option value="rtx4080">NVIDIA GeForce RTX 4080 (16GB VRAM)</option>
+                <option value="rtx4070ti">NVIDIA GeForce RTX 4070 Ti (12GB VRAM)</option>
+                <option value="rtx3090">NVIDIA GeForce RTX 3090 (24GB VRAM)</option>
+                <option value="rtx3080">NVIDIA GeForce RTX 3080 (10GB/12GB VRAM)</option>
+              </optgroup>
+              <optgroup label="NVIDIA Mid-Range">
+                <option value="rtx4070" selected>NVIDIA GeForce RTX 4070 (12GB VRAM)</option>
+                <option value="rtx4060">NVIDIA GeForce RTX 4060 (8GB VRAM)</option>
+                <option value="rtx3060">NVIDIA GeForce RTX 3060 (12GB VRAM)</option>
+                <option value="rtx3060ti">NVIDIA GeForce RTX 3060 Ti (8GB VRAM)</option>
+                <option value="rtx2060">NVIDIA GeForce RTX 2060 (6GB VRAM)</option>
+              </optgroup>
+              <optgroup label="NVIDIA Entry-Level">
+                <option value="gtx1660">NVIDIA GeForce GTX 1660 Super (6GB VRAM)</option>
+                <option value="gtx1060">NVIDIA GeForce GTX 1060 (6GB VRAM)</option>
+                <option value="rtx3050">NVIDIA GeForce RTX 3050 (8GB VRAM)</option>
+              </optgroup>
+              <optgroup label="AMD Radeon">
+                <option value="rx7900xtx">AMD Radeon RX 7900 XTX (24GB VRAM)</option>
+                <option value="rx7800xt">AMD Radeon RX 7800 XT (16GB VRAM)</option>
+                <option value="rx6700xt">AMD Radeon RX 6700 XT (12GB VRAM)</option>
+                <option value="rx6600">AMD Radeon RX 6600 (8GB VRAM)</option>
+              </optgroup>
+              <optgroup label="Apple Silicon (Unified Memory)">
+                <option value="applem3max">Apple M3 Max (48GB Unified RAM/VRAM)</option>
+                <option value="applem3pro">Apple M3 Pro (18GB Unified RAM/VRAM)</option>
+                <option value="applem1m2">Apple M1/M2 (16GB Unified RAM/VRAM)</option>
+                <option value="applem1m2base">Apple M1/M2 Base (8GB Unified RAM/VRAM)</option>
+              </optgroup>
+              <optgroup label="Placas Integradas / Antigas">
+                <option value="inteliris">Intel Iris Xe Graphics (Shared VRAM)</option>
+                <option value="amdvega">AMD Radeon Vega Graphics (Shared VRAM)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-vram">VRAM Dedicada (GB):</label>
+            <input type="number" id="input-vram" class="form-control" min="1" max="96" value="12">
+          </div>
+
+          <div class="form-group">
+            <label for="input-ram">Memória RAM do Sistema (GB):</label>
+            <input type="number" id="input-ram" class="form-control" min="2" max="256" value="16">
+          </div>
+
+          <div class="form-group">
+            <label for="input-cpu-avx2">Suporta instrução AVX2?</label>
+            <select id="input-cpu-avx2" class="form-control">
+              <option value="true" selected>Sim (CPUs modernas - recomendado)</option>
+              <option value="false">Não (CPUs antigas - sem aceleração local)</option>
+            </select>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button id="apply-specs-btn" class="btn btn-primary">Aplicar Novo Hardware</button>
+          <button id="reset-specs-btn" class="btn btn-secondary">Redetectar specs do PC</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN INTERFACE: TWO COLUMN GRID -->
+    <div class="main-grid">
+      
+      <!-- LEFT COLUMN: SIDEBAR (DIAGNOSTIC SCORE & CHECKLIST) -->
+      <aside class="left-sidebar" data-reveal="left">
+        
+        <!-- COMPATIBILITY SCORE GAUGE -->
+        <div class="card score-card text-center">
+          <h3 class="card-title">SCORE DE COMPATIBILIDADE</h3>
+          <div class="gauge-container">
+            <div id="canvas-3d-hologram"></div>
+            <svg viewBox="0 0 100 100" class="gauge-svg">
+              <circle cx="50" cy="50" r="40" class="gauge-bg" />
+              <circle cx="50" cy="50" r="40" class="gauge-fill" id="gauge-circle" />
+            </svg>
+            <div class="gauge-content">
+              <span id="compatibility-score" class="score-value">71</span>
+              <span id="compatibility-label" class="score-label">MUITO BOM</span>
+            </div>
+          </div>
+          
+          <div class="score-breakdown">
+            <div class="breakdown-stat">
+              <span class="breakdown-num success" id="count-compatible">93</span>
+              <span class="breakdown-lbl">Compatíveis</span>
+            </div>
+            <div class="breakdown-stat">
+              <span class="breakdown-num warning" id="count-limited">12</span>
+              <span class="breakdown-lbl">Limitados</span>
+            </div>
+            <div class="breakdown-stat">
+              <span class="breakdown-num danger" id="count-unsupported">30</span>
+              <span class="breakdown-lbl">Não Roda</span>
+            </div>
+          </div>
+
+          <p class="score-tip" id="hardware-summary-tip">Seu PC possui uma ótima placa de vídeo e RAM suficiente para modelos até 8B/9B nativamente na VRAM.</p>
+        </div>
+
+        <!-- QUICK CHECKLIST -->
+        <div class="card checklist-card">
+          <h3 class="card-title">CHECKLIST DE COMPATIBILIDADE</h3>
+          <ul class="checklist">
+            <li id="chk-vram" class="check-item checked">
+              <div class="check-icon">✓</div>
+              <div class="check-desc">
+                <span class="chk-title">VRAM Dedicada (> 6GB)</span>
+                <span class="chk-details" id="chk-vram-text">Você tem 12GB VRAM (Mínimo recomendado para aceleração local decente)</span>
+              </div>
+            </li>
+            <li id="chk-ram" class="check-item checked">
+              <div class="check-icon">✓</div>
+              <div class="check-desc">
+                <span class="chk-title">Memória RAM (> 8GB)</span>
+                <span class="chk-details" id="chk-ram-text">Você tem 16GB RAM (Excelente para offload e cache)</span>
+              </div>
+            </li>
+            <li id="chk-cpu-avx" class="check-item checked">
+              <div class="check-icon">✓</div>
+              <div class="check-desc">
+                <span class="chk-title">Suporte a AVX2 (CPU)</span>
+                <span class="chk-details" id="chk-cpu-text">Detectado. Crítico para execução de LLMs locais em CPU com Ollama/Llama.cpp</span>
+              </div>
+            </li>
+            <li id="chk-architecture" class="check-item checked">
+              <div class="check-icon">✓</div>
+              <div class="check-desc">
+                <span class="chk-title">Sistema de 64-bit</span>
+                <span class="chk-details">Arquitetura de processamento necessária para runtimes de IA</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: MAIN CONTENT (MODELS AND COMPATIBILITY EXPLORER) -->
+      <main class="content-area" data-reveal="right">
+        
+        <!-- MODELS SECTION -->
+        <div class="card models-card">
+          <div class="models-header-bar">
+            <h3 class="card-title">MODELOS RECOMENDADOS</h3>
+            
+            <div class="search-filter-controls">
+              <!-- Search Input -->
+              <div class="search-wrapper">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="model-search" class="search-input" placeholder="Buscar modelo (ex: llama, qwen, deepseek)...">
+              </div>
+
+              <!-- Mobile Filters trigger (optional) -->
+            </div>
+          </div>
+
+          <!-- Quick filter buttons -->
+          <div class="filters-container">
+            <button class="filter-tab active" data-filter="all">Todos</button>
+            <button class="filter-tab" data-filter="recommended">Recomendados</button>
+            <button class="filter-tab" data-filter="fastest">Mais Rápidos</button>
+            <button class="filter-tab" data-filter="lightweight">Leves (CPU/Shared)</button>
+            <button class="filter-tab" data-filter="midweight">Médios (8B - 14B)</button>
+            <button class="filter-tab" data-filter="heavy">Pesados (> 32B)</button>
+          </div>
+
+          <!-- Model Table -->
+          <div class="table-responsive">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th width="30%">MODELO</th>
+                  <th width="20%">COMPATIBILIDADE</th>
+                  <th width="15%">VELOCIDADE ESTIMADA</th>
+                  <th width="15%">VRAM / RAM REQ.</th>
+                  <th width="20%" class="text-right">AÇÕES</th>
+                </tr>
+              </thead>
+              <tbody id="model-table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE MODEL PARAMETERS EXPLAINER -->
+        <div class="card explainer-card">
+          <h3 class="card-title">ENTENDENDO PARAMETRIZAÇÃO E QUANTIZAÇÃO</h3>
+          <p class="section-desc">Ajuste o controle abaixo para entender como o tamanho do modelo (em bilhões de parâmetros - B) afeta a velocidade e a memória necessária.</p>
+          
+          <div class="explainer-interactive">
+            <div class="slider-block">
+              <div class="slider-header">
+                <span>Tamanho do Modelo (Parâmetros):</span>
+                <span class="badge badge-primary" id="slider-param-val">8B (Llama 3 8B)</span>
+              </div>
+              <input type="range" id="param-slider" class="custom-slider" min="1" max="5" value="2" step="1">
+              <div class="slider-ticks">
+                <span>1.5B</span>
+                <span>8B</span>
+                <span>14B</span>
+                <span>32B</span>
+                <span>70B</span>
+              </div>
+            </div>
+
+            <div class="explainer-stats">
+              <div class="stat-box">
+                <span class="stat-title">VRAM NECESSÁRIA</span>
+                <span class="stat-value" id="exp-vram">~5.5 GB</span>
+                <span class="stat-sub">Quantização padrão Q4_K_M</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-title">VELOCIDADE NO SEU PC</span>
+                <span class="stat-value text-green" id="exp-speed">~38 tok/s</span>
+                <span class="stat-sub" id="exp-speed-sub">Rodando 100% na GPU dedicada</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-title">STATUS DO SEU PC</span>
+                <span class="stat-value" id="exp-status">EXCELENTE</span>
+                <span class="stat-sub" id="exp-status-sub">Roda sem perder velocidade.</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="quantization-info-box">
+            <h4>💡 O que é Quantização (Q4, Q8)?</h4>
+            <p>Modelos de IA são pesados porque guardam milhões de "pesos" numéricos de alta precisão. A **Quantização** comprime esses números (ex: de 16 bits para 4 bits). Isso reduz o tamanho do modelo pela metade ou mais com pouquíssima perda de inteligência, permitindo que você rode um modelo de 8B em placas de vídeo populares com 8GB ou 12GB de VRAM!</p>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- LEARN TO RUN LOCAL AI (VIDEOS) -->
+    <section class="tutorials-section card" data-reveal="up">
+      <div class="section-header">
+        <h2 class="section-title-hud"><span class="dot-green pulsing"></span> APRENDA A RODAR IA LOCAL</h2>
+        <p class="section-subtitle">Tutoriais, demonstrações e benchmarks para você dominar LLMs locais sem complicações.</p>
+      </div>
+      <div class="tutorials-grid">
+        <div class="tutorial-card">
+          <div class="tutorial-thumb">
+            <span class="video-duration">15:24</span>
+            <div class="play-overlay">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="thumb-badge">POPULAR</div>
+            <div class="thumb-placeholder thumb-1"></div>
+          </div>
+          <div class="tutorial-info">
+            <span class="tutorial-tag text-cyan">INFRAESTRUTURA</span>
+            <h3>Como Rodar Qualquer LLM Localmente com Docker e WebUI</h3>
+            <p>Guia passo a passo para configurar o Ollama integrado a uma interface web elegante idêntica ao ChatGPT.</p>
+          </div>
+        </div>
+
+        <div class="tutorial-card">
+          <div class="tutorial-thumb">
+            <span class="video-duration">22:10</span>
+            <div class="play-overlay">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="thumb-placeholder thumb-2"></div>
+          </div>
+          <div class="tutorial-info">
+            <span class="tutorial-tag text-green">CURSO OLLAMA</span>
+            <h3>Curso de Ollama: APIs, Custom System Prompts e Integração</h3>
+            <p>Aprenda a consumir a API local do Ollama em Node.js e Python para turbinar seus próprios projetos com IA.</p>
+          </div>
+        </div>
+
+        <div class="tutorial-card">
+          <div class="tutorial-thumb">
+            <span class="video-duration">12:45</span>
+            <div class="play-overlay">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="thumb-placeholder thumb-3"></div>
+          </div>
+          <div class="tutorial-info">
+            <span class="tutorial-tag text-yellow">INTEGRAÇÃO VSCODE</span>
+            <h3>Crie seu Próprio Copilot Local Grátis (DeepSeek R1)</h3>
+            <p>Configure a extensão Continue no VS Code com modelos locais para autocompletar código offline de graça.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELPFUL ARTICLES & GUIDES -->
+    <section class="articles-section card" data-reveal="up">
+      <div class="section-header-row">
+        <h2 class="section-title-hud"><span class="dot-green pulsing"></span> COMECE PELOS TUTORIAIS QUE MAIS AJUDAM</h2>
+        <a href="#all-articles" class="view-all-link">Ver todos os guias ↗</a>
+      </div>
+      <div class="articles-grid">
+        <article class="article-card">
+          <div class="article-meta">
+            <span class="article-readtime">3 min de leitura</span>
+            <span class="badge-tag badge-blue">HARDWARE</span>
+          </div>
+          <h3>Melhores LLMs locais para quem tem apenas 8GB de RAM (2026)</h3>
+          <p>Análise detalhada de quantizações ideais e modelos alternativos para computadores de entrada rodarem sem travar.</p>
+          <a href="#read" class="article-link">Ler artigo completo ↗</a>
+        </article>
+
+        <article class="article-card">
+          <div class="article-meta">
+            <span class="article-readtime">5 min de leitura</span>
+            <span class="badge-tag badge-green">VRAM</span>
+          </div>
+          <h3>Quanta VRAM eu realmente preciso para rodar Llama 3 localmente?</h3>
+          <p>Desmistificando os requisitos mínimos de GPU e explicando a diferença entre VRAM dedicada, RAM compartilhada e paginação.</p>
+          <a href="#read" class="article-link">Ler artigo completo ↗</a>
+        </article>
+
+        <article class="article-card">
+          <div class="article-meta">
+            <span class="article-readtime">4 min de leitura</span>
+            <span class="badge-tag badge-yellow">ORÇAMENTO</span>
+          </div>
+          <h3>Guia de compra: Melhores GPUs baratas para IA local</h3>
+          <p>O custo-benefício de GPUs usadas vs novas (RTX 3060 12GB, RTX 4060 Ti 16GB, AMD RX 7600 XT) para ML e inference.</p>
+          <a href="#read" class="article-link">Ler artigo completo ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- SIMULATED INTERACTIVE TERMINAL SECTION -->
+    <section class="card terminal-card" data-reveal="up">
+      <div class="terminal-header">
+        <div class="terminal-buttons">
+          <span class="t-btn close"></span>
+          <span class="t-btn minimize"></span>
+          <span class="t-btn zoom"></span>
+        </div>
+        <div class="terminal-title">llama-system-diagnostics - bash</div>
+      </div>
+      <div class="terminal-body" id="terminal-body">
+        <div class="terminal-line"><span class="t-green">visitor@llamacheck:~$</span> npx llamacheck --detect</div>
+        <div class="terminal-line">Iniciando análise de hardware local...</div>
+        <div class="terminal-line text-muted">[..................................................] 100% concluído</div>
+        <div class="terminal-line text-cyan">---------------------------------------------------</div>
+        <div class="terminal-line">GPU: <span id="term-gpu">NVIDIA GeForce RTX 4070</span></div>
+        <div class="terminal-line">VRAM: <span id="term-vram">12 GB</span></div>
+        <div class="terminal-line">RAM do Sistema: <span id="term-ram">16 GB</span></div>
+        <div class="terminal-line">CPU AVX2: <span id="term-avx" class="t-green">Habilitado</span></div>
+        <div class="terminal-line text-cyan">---------------------------------------------------</div>
+        <div class="terminal-line">Digite <span class="t-yellow">"help"</span> para ver comandos disponíveis, ou selecione um modelo acima para rodar comandos locais.</div>
+        <div class="terminal-input-row">
+          <span class="t-green">visitor@llamacheck:~$</span>
+          <input type="text" id="terminal-input" autocomplete="off" placeholder="Digite comandos aqui...">
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / ABOUT -->
+    <footer class="app-footer">
+      <div class="footer-links">
+        <a href="#how" id="about-btn">Sobre o LlamaCheck</a>
+        <a href="https://github.com/sickn33/antigravity-awesome-skills" target="_blank">Código Fonte</a>
+        <a href="https://ollama.com" target="_blank">Download do Ollama</a>
+      </div>
+      <p class="copyright">© 2026 LlamaCheck Pro. Totalmente local, sem envio de especificações do seu hardware para servidores externos.</p>
+    </footer>
+
+  </div>
+
+  <!-- ABOUT MODAL (POPUP) -->
+  <div id="about-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>SOBRE O LLAMACHECK</h2>
+        <button id="close-modal-btn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body-content">
+        <h3>Como funciona a detecção?</h3>
+        <p>Utilizamos a API experimental de WebGL do seu navegador para solicitar o nome oficial do processador gráfico (GPU) e estimamos as especificações de VRAM com base em mapeamento local das principais placas de vídeo da NVIDIA, AMD e Apple. A quantidade de memória RAM e núcleos de CPU é detectada utilizando as APIs nativas do navegador <code>navigator.deviceMemory</code> e <code>navigator.hardwareConcurrency</code>.</p>
+        
+        <h3>O que é o Ollama?</h3>
+        <p>O Ollama é a ferramenta mais leve e recomendada para rodar modelos locais de IA de forma rápida no Windows, macOS e Linux. Com o Ollama, o download e gerenciamento de arquivos GGUF quantizados é automático. O LlamaCheck exibe o comando de execução exato para cada modelo que você queira rodar localmente.</p>
+        
+        <h3>Privacidade</h3>
+        <p>Nenhuma especificação do seu computador é enviada para servidores. Toda a detecção, pontuação e comparação ocorrem 100% localmente no código JavaScript que roda direto no seu navegador. Privacidade total.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
