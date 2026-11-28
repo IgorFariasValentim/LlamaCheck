@@ -311,6 +311,76 @@ const modelsDb = [
     speedFactor: 0.03,
     description: "O modelo completo original que bate o OpenAI o1. Usa arquitetura Mixture-of-Experts massiva. Requer várias GPUs Nvidia H100 ou Mac Studios linkados.",
     quants: { Q4_K_M: "380.0 GB", Q8_0: "700.0 GB", FP16: "1342.0 GB" }
+  },
+  {
+    id: "gemma-3-4b",
+    name: "Gemma 3 4B",
+    publisher: "Google",
+    tagline: "Multimodal compacto de última geração com janela longa.",
+    category: "lightweight",
+    paramSize: 4.0,
+    minVram: 3.4,
+    minRam: 8.0,
+    ollamaCmd: "ollama run gemma3:4b",
+    speedFactor: 1.35,
+    description: "Modelo compacto da Google com suporte multimodal e ótima eficiência em GPUs de entrada de 4GB a 6GB ou Macs com memória unificada.",
+    quants: { Q4_K_M: "3.3 GB", Q8_0: "4.6 GB", FP16: "8.0 GB" }
+  },
+  {
+    id: "qwen-3-8b",
+    name: "Qwen 3 8B",
+    publisher: "Alibaba",
+    tagline: "Equilíbrio excelente entre raciocínio, código e português.",
+    category: "medium",
+    paramSize: 8.0,
+    minVram: 6.0,
+    minRam: 12.0,
+    ollamaCmd: "ollama run qwen3:8b",
+    speedFactor: 0.95,
+    description: "Geração Qwen 3 com modo híbrido de raciocínio, excelente para uso diário em GPUs de 8GB VRAM (RTX 3060/4060).",
+    quants: { Q4_K_M: "5.2 GB", Q8_0: "8.9 GB", FP16: "16.0 GB" }
+  },
+  {
+    id: "phi-4-14b",
+    name: "Phi-4 14B",
+    publisher: "Microsoft",
+    tagline: "Raciocínio matemático e lógico denso em 14B parâmetros.",
+    category: "medium",
+    paramSize: 14.0,
+    minVram: 10.0,
+    minRam: 16.0,
+    ollamaCmd: "ollama run phi4",
+    speedFactor: 0.65,
+    description: "Modelo de 14B da Microsoft focado em raciocínio complexo, matemática e geração de código estruturado em placas de 12GB VRAM.",
+    quants: { Q4_K_M: "9.1 GB", Q8_0: "15.6 GB", FP16: "28.0 GB" }
+  },
+  {
+    id: "gemma-3-27b",
+    name: "Gemma 3 27B",
+    publisher: "Google",
+    tagline: "Qualidade de modelo grande cabendo em 24GB de VRAM.",
+    category: "heavy",
+    paramSize: 27.0,
+    minVram: 18.0,
+    minRam: 32.0,
+    ollamaCmd: "ollama run gemma3:27b",
+    speedFactor: 0.32,
+    description: "Versão maior da família Gemma 3, com excelente desempenho em contexto longo para RTX 3090/4090 ou Apple Silicon 32GB+.",
+    quants: { Q4_K_M: "17.4 GB", Q8_0: "29.0 GB", FP16: "54.0 GB" }
+  },
+  {
+    id: "llama-3-3-70b",
+    name: "Llama 3.3 70B Instruct",
+    publisher: "Meta",
+    tagline: "Performance de classe 405B otimizada em 70B parâmetros.",
+    category: "heavy",
+    paramSize: 70.0,
+    minVram: 44.0,
+    minRam: 64.0,
+    ollamaCmd: "ollama run llama3.3",
+    speedFactor: 0.14,
+    description: "Atualização de alta eficiência da linha Llama para tarefas multilíngues, código e instrução avançada em estações de trabalho.",
+    quants: { Q4_K_M: "42.5 GB", Q8_0: "75.0 GB", FP16: "140.0 GB" }
   }
 ];
 
