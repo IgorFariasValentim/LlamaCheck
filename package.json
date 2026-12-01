@@ -1,0 +1,9 @@
+{
+  "name": "llamacheck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Detector de hardware e compatibilidade com LLMs locais.",
+  "scripts": {
+    "test": "node --test tests/models.test.js && node --check app.js && node --check models.js"
+  }
+}
